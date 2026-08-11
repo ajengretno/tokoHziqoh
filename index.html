@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toko Sembako Berkah — Murah, Lengkap & Hemat</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- HEADER & NAVIGATION -->
+  <header class="bg-slate-950/90 border-b border-slate-800 sticky top-0 z-40 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex justify-between items-center gap-3">
+      
+      <!-- Logo & Title -->
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl text-emerald-400 shrink-0">
+          <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-white tracking-tight leading-tight">Sembako Berkah</h1>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span id="store-status-badge" class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold text-[10px] sm:text-[11px] flex items-center gap-1.5">
+              <span id="store-status-dot" class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="store-status-text">Toko Buka (Siap Melayani)</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons (Cart & Admin Quick Link) -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="admin.html" target="_blank" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-emerald-400 bg-slate-800/80 hover:bg-slate-800 px-3 py-2 rounded-xl border border-slate-700/60 transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Panel Admin</span>
+        </a>
+
+        <button onclick="toggleCartDrawer()" class="relative bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs transition shadow-lg shadow-emerald-500/20 flex items-center gap-2">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Keranjang</span>
+          <span id="cart-count-badge" class="bg-slate-950 text-emerald-400 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- OPERATIONAL ANNOUNCEMENT BANNER -->
+  <div id="banner-notice" class="bg-gradient-to-r from-emerald-950/80 via-slate-900 to-slate-900 border-b border-slate-800/80 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-300">
+      <div class="flex items-center gap-2 text-center sm:text-left">
+        <i data-lucide="truck" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span>Pengiriman Cepat & Gratis Ongkir untuk Wilayah Seputar Kompleks!</span>
+      </div>
+      <div class="text-[11px] text-slate-400 font-medium">
+        <span class="text-emerald-400"> Jam Buka:</span> 09:00 - 22:00 WIB
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-1 space-y-6">
+
+    <!-- SEARCH & FILTER BAR -->
+    <div class="bg-slate-950/60 border border-slate-800 p-4 rounded-3xl space-y-3 md:space-y-0 md:flex md:items-center md:justify-between gap-4 shadow-xl">
+      
+      <!-- Search Input -->
+      <div class="relative flex-1">
+        <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <input 
+          type="text" 
+          id="search-input" 
+          oninput="renderTokoProducts()" 
+          placeholder="Cari kebutuhan sembako (beras, minyak, telur, dll)..." 
+          class="w-full bg-slate-900 border border-slate-800 text-white pl-10 pr-4 py-2.5 rounded-2xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none transition placeholder:text-slate-500"
+        >
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="category-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none text-xs">
+        <!-- Rendered dynamically -->
+      </div>
+
+    </div>
+
+    <!-- PRODUCT CATALOG GRID -->
+    <div class="space-y-3">
+      <div class="flex justify-between items-center px-1">
+        <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
+          <i data-lucide="grid" class="w-4 h-4 text-emerald-400"></i>
+          <span>Katalog Produk Sembako</span>
+        </h2>
+        <span id="product-count-info" class="text-xs text-slate-400 font-semibold">Menampilkan 0 produk</span>
+      </div>
+
+      <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- CART DRAWER / MODAL -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex justify-end transition-opacity">
+    <div class="bg-slate-900 border-l border-slate-800 w-full max-w-md h-full flex flex-col shadow-2xl relative">
+      
+      <!-- Cart Header -->
+      <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 bg-emerald-500/10 text-emerald-400 rounded-xl">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Keranjang Belanja</h3>
+            <p id="cart-drawer-subtext" class="text-[11px] text-slate-400">Periksa kembali barang belanjaan Anda</p>
+          </div>
+        </div>
+        <button onclick="toggleCartDrawer()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Cart Items List -->
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-3 divide-y divide-slate-800/60">
+        <!-- Cart items rendered dynamically -->
+      </div>
+
+      <!-- Cart Footer / Checkout Form -->
+      <div class="p-4 border-t border-slate-800 bg-slate-950 space-y-4">
+        
+        <!-- Address & Customer Info -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider">Detail Pembeli & Alamat</label>
+          <input 
+            type="text" 
+            id="checkout-name" 
+            placeholder="Nama Anda (Contoh: Ibu Rina)" 
+            class="w-full bg-slate-900 border border-slate-800 text-white text-xs rounded-xl px-3 py-2 focus:ring-1 focus:ring-emerald-500 focus:outline-none"
+          >
+          <textarea 
+            id="checkout-address" 
+            rows="2" 
+            placeholder="Alamat Lengkap & Catatan Tambahan..." 
+            class="w-full bg-slate-900 border border-slate-800 text-white text-xs rounded-xl px-3 py-2 focus:ring-1 focus:ring-emerald-500 focus:outline-none resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Total Price Summary -->
+        <div class="bg-slate-900 p-3 rounded-2xl border border-slate-800 space-y-1.5 text-xs">
+          <div class="flex justify-between text-slate-400">
+            <span>Subtotal Produk</span>
+            <span id="cart-subtotal" class="font-bold text-slate-200">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-slate-400">
+            <span>Ongkos Kirim</span>
+            <span class="font-bold text-emerald-400">GRATIS</span>
+          </div>
+          <div class="flex justify-between text-sm font-extrabold text-white pt-1.5 border-t border-slate-800">
+            <span>Total Bayar</span>
+            <span id="cart-total" class="text-emerald-400">Rp 0</span>
+          </div>
+        </div>
+
+        <p id="cart-hours-subtext" class="text-[10px] text-slate-400 text-center italic"></p>
+
+        <!-- WhatsApp Checkout Button -->
+        <button onclick="checkoutToWhatsApp()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-2xl transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 text-xs">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>Pesan via WhatsApp sekarang</span>
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // DEFAULT PRODUCTS DATA
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: "Beras Premium Pandan Wangi 5kg", category: "Beras & Tepung", price: 72000, stock: 18, img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&auto=format&fit=crop&q=60" },
+      { id: 2, name: "Minyak Goreng Sawit 2 Liter", category: "Minyak & Gula", price: 34000, stock: 6, img: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&auto=format&fit=crop&q=60" },
+      { id: 3, name: "Gula Pasir Murni 1kg", category: "Minyak & Gula", price: 16500, stock: 35, img: "https://images.unsplash.com/photo-1581441363689-1f3c3c414635?w=400&auto=format&fit=crop&q=60" },
+      { id: 4, name: "Telur Ayam Negeri 1kg", category: "Telur & Daging", price: 29000, stock: 0, img: "https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=400&auto=format&fit=crop&q=60" },
+      { id: 5, name: "Tepung Terigu Serbaguna 1kg", category: "Beras & Tepung", price: 12500, stock: 22, img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&auto=format&fit=crop&q=60" },
+      { id: 6, name: "Mie Instan Goreng (Dus/40pcs)", category: "Bumbu & Instan", price: 112000, stock: 4, img: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=400&auto=format&fit=crop&q=60" }
+    ];
+
+    const CATEGORIES = ["Semua", "Beras & Tepung", "Minyak & Gula", "Bumbu & Instan", "Telur & Daging", "Lainnya"];
+
+    let products = loadProductsFromStorage();
+    let cart = [];
+    let selectedCategory = "Semua";
+
+    function loadProductsFromStorage() {
+      const stored = localStorage.getItem("sembako_products_db");
+      if (stored) {
+        try {
+          return JSON.parse(stored);
+        } catch (e) {
+          console.error("Gagal membaca database produk:", e);
+        }
+      }
+      localStorage.setItem("sembako_products_db", JSON.stringify(DEFAULT_PRODUCTS));
+      return [...DEFAULT_PRODUCTS];
+    }
+
+    // RENDER CATEGORY PILLS
+    function renderCategoryPills() {
+      const container = document.getElementById("category-pills");
+      if (!container) return;
+
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat === selectedCategory;
+        const activeClasses = isActive 
+          ? "bg-emerald-500 text-slate-950 font-extrabold border-emerald-400" 
+          : "bg-slate-900 text-slate-400 hover:text-white border-slate-800";
+        return `
+          <button 
+            onclick="selectCategory('${cat}')" 
+            class="px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition ${activeClasses}"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryPills();
+      renderTokoProducts();
+    }
+
+    function renderTokoProducts() {
+      const grid = document.getElementById("products-grid");
+      const searchVal = document.getElementById("search-input").value.toLowerCase().trim();
+      const countInfo = document.getElementById("product-count-info");
+
+      const filtered = products.filter(p => {
+        const matchesSearch = p.name.toLowerCase().includes(searchVal);
+        const matchesCat = selectedCategory === "Semua" || p.category === selectedCategory;
+        return matchesSearch && matchesCat;
+      });
+
+      if (countInfo) {
+        countInfo.innerText = `Menampilkan ${filtered.length} produk`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-12 text-center text-slate-500 bg-slate-950/40 rounded-3xl border border-slate-800/60 p-6 space-y-2">
+            <i data-lucide="package-search" class="w-10 h-10 mx-auto text-slate-600"></i>
+            <p class="font-bold text-slate-300">Produk tidak ditemukan</p>
+            <p class="text-xs">Coba kata kunci pencarian lain atau pilih kategori berbeda.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const cartItem = cart.find(ci => ci.id === p.id);
+        const cartQty = cartItem ? cartItem.qty : 0;
+        const isOutOfStock = p.stock === 0;
+
+        let stockBadge = "";
+        if (isOutOfStock) {
+          stockBadge = `<span class="bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">Habis</span>`;
+        } else if (p.stock <= 5) {
+          stockBadge = `<span class="bg-amber-500/10 text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">Sisa ${p.stock}</span>`;
+        } else {
+          stockBadge = `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">Stok ${p.stock}</span>`;
+        }
+
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-3xl overflow-hidden flex flex-col justify-between group hover:border-slate-700 transition shadow-lg">
+            
+            <!-- Image & Badge Container -->
+            <div class="relative aspect-square bg-slate-900 overflow-hidden">
+              <img 
+                src="${p.img}" 
+                alt="${p.name}" 
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                onerror="this.src='https://placehold.co/300x300/1e293b/cbd5e1?text=Foto+Sembako'"
+              >
+              <div class="absolute top-2 left-2 flex gap-1">
+                ${stockBadge}
+              </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">${p.category}</span>
+                <h3 class="text-xs sm:text-sm font-extrabold text-white line-clamp-2 leading-snug mt-0.5">${p.name}</h3>
+                <p class="text-sm sm:text-base font-black text-emerald-400 mt-1">Rp ${p.price.toLocaleString("id-ID")}</p>
+              </div>
+
+              <!-- Action Controls -->
+              <div class="pt-1 border-t border-slate-800/80">
+                ${isOutOfStock ? `
+                  <button disabled class="w-full bg-slate-800 text-slate-500 text-xs font-bold py-2 rounded-xl cursor-not-allowed">
+                    Stok Habis
+                  </button>
+                ` : cartQty > 0 ? `
+                  <div class="flex items-center justify-between bg-slate-900 border border-emerald-500/40 rounded-xl p-1">
+                    <button onclick="updateCartQuantity(${p.id}, -1)" class="w-7 h-7 bg-slate-800 hover:bg-slate-700 text-emerald-400 rounded-lg text-xs font-black transition flex items-center justify-center">-</button>
+                    <span class="text-xs font-black text-white px-2">${cartQty}</span>
+                    <button onclick="updateCartQuantity(${p.id}, 1)" class="w-7 h-7 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-lg text-xs font-black transition flex items-center justify-center">+</button>
+                  </div>
+                ` : `
+                  <button onclick="addToCart(${p.id})" class="w-full bg-slate-900 hover:bg-emerald-500 hover:text-slate-950 text-emerald-400 border border-emerald-500/30 font-extrabold text-xs py-2 rounded-xl transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>Tambah</span>
+                  </button>
+                `}
+              </div>
+
+            </div>
+
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    // CART LOGIC
+    function addToCart(productId) {
+      const prod = products.find(p => p.id === productId);
+      if (!prod || prod.stock <= 0) return;
+
+      const existing = cart.find(ci => ci.id === productId);
+      if (existing) {
+        if (existing.qty < prod.stock) {
+          existing.qty += 1;
+        } else {
+          showToast(`Stok ${prod.name} hanya tersisa ${prod.stock}`, "warning");
+          return;
+        }
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1, img: prod.img });
+      }
+
+      updateCartUI();
+      renderTokoProducts();
+      showToast(`${prod.name} ditambahkan ke keranjang`, "success");
+    }
+
+    function updateCartQuantity(productId, delta) {
+      const cartIndex = cart.findIndex(ci => ci.id === productId);
+      if (cartIndex === -1) return;
+
+      const prod = products.find(p => p.id === productId);
+      const newQty = cart[cartIndex].qty + delta;
+
+      if (newQty <= 0) {
+        cart.splice(cartIndex, 1);
+      } else {
+        if (prod && newQty > prod.stock) {
+          showToast(`Stok maksimal terlampaui (${prod.stock})`, "warning");
+          return;
+        }
+        cart[cartIndex].qty = newQty;
+      }
+
+      updateCartUI();
+      renderTokoProducts();
+    }
+
+    function updateCartUI() {
+      const totalCount = cart.reduce((sum, ci) => sum + ci.qty, 0);
+      const subtotal = cart.reduce((sum, ci) => sum + (ci.price * ci.qty), 0);
+
+      const countBadge = document.getElementById("cart-count-badge");
+      if (countBadge) countBadge.innerText = totalCount;
+
+      const subtotalEl = document.getElementById("cart-subtotal");
+      const totalEl = document.getElementById("cart-total");
+      if (subtotalEl) subtotalEl.innerText = `Rp ${subtotal.toLocaleString("id-ID")}`;
+      if (totalEl) totalEl.innerText = `Rp ${subtotal.toLocaleString("id-ID")}`;
+
+      renderCartDrawerItems();
+    }
+
+    function renderCartDrawerItems() {
+      const container = document.getElementById("cart-items-container");
+      if (!container) return;
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="py-16 text-center text-slate-500 space-y-3">
+            <i data-lucide="shopping-cart" class="w-12 h-12 mx-auto text-slate-700"></i>
+            <p class="font-bold text-slate-400">Keranjang masih kosong</p>
+            <p class="text-xs">Pilih produk sembako favorit Anda untuk memulai pesanan.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="pt-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="${item.img}" alt="${item.name}" class="w-12 h-12 object-cover rounded-xl border border-slate-800 bg-slate-950 shrink-0">
+            <div>
+              <h4 class="text-xs font-bold text-white line-clamp-1">${item.name}</h4>
+              <p class="text-xs font-extrabold text-emerald-400">Rp ${item.price.toLocaleString("id-ID")}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl p-1 shrink-0">
+            <button onclick="updateCartQuantity(${item.id}, -1)" class="w-6 h-6 bg-slate-800 hover:bg-slate-700 text-white rounded text-xs font-bold">-</button>
+            <span class="w-5 text-center text-xs font-extrabold text-white">${item.qty}</span>
+            <button onclick="updateCartQuantity(${item.id}, 1)" class="w-6 h-6 bg-emerald-500 text-slate-950 hover:bg-emerald-400 rounded text-xs font-bold">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      lucide.createIcons();
+    }
+
+    function toggleCartDrawer() {
+      const drawer = document.getElementById("cart-drawer");
+      if (drawer) {
+        drawer.classList.toggle("hidden");
+      }
+    }
+
+    function checkoutToWhatsApp() {
+      if (cart.length === 0) {
+        showToast("Keranjang belanja Anda masih kosong!", "warning");
+        return;
+      }
+
+      const name = document.getElementById("checkout-name").value.trim() || "Pembeli Sembako";
+      const address = document.getElementById("checkout-address").value.trim() || "Diambil / Tanpa Catatan Alamat";
+      const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+      let text = `Halo *Toko Sembako Berkah*, saya ingin memesan barang berikut:\n\n`;
+      text += `👤 *Nama:* ${name}\n`;
+      text += `📍 *Alamat/Catatan:* ${address}\n\n`;
+      text += `📦 *Daftar Pesanan:*\n`;
+
+      cart.forEach((item, idx) => {
+        text += `${idx + 1}. ${item.name} (${item.qty}x) = Rp ${(item.price * item.qty).toLocaleString("id-ID")}\n`;
+      });
+
+      text += `\n💰 *Total Pembayaran:* Rp ${totalAmount.toLocaleString("id-ID")}\n\n`;
+      text += `Mohon konfirmasi ketersediaan dan proses pesanan saya. Terima kasih!`;
+
+      const encodedText = encodeURIComponent(text);
+      const waNumber = "6281234567890"; // Ganti dengan nomor WA Toko
+      window.open(`https://wa.me/${waNumber}?text=${encodedText}`, "_blank");
+    }
+
+    // REAL-TIME SYNC WITH ADMIN PANEL VIA STORAGE EVENT
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'sembako_products_db') {
+        products = loadProductsFromStorage();
+        renderTokoProducts();
+        updateCartUI();
+        showToast("Katalog & Stok telah diperbarui oleh Admin!", "info");
+      }
+      if (e.key === 'sembako_store_status') {
+        checkStoreHours();
+        showToast("Status Operasional Toko diperbarui oleh Admin!", "info");
+      }
+    });
+
+    function isStoreCurrentlyOpen() {
+      const statusSetting = localStorage.getItem("sembako_store_status") || "open";
+      if (statusSetting === "open") return true;
+      if (statusSetting === "closed") return false;
+      
+      const now = new Date();
+      const hours = now.getHours();
+      return hours >= 9 && hours < 22;
+    }
+
+    function checkStoreHours() {
+      const isOpen = isStoreCurrentlyOpen();
+      const statusSetting = localStorage.getItem("sembako_store_status") || "open";
+
+      const dotEl = document.getElementById("store-status-dot");
+      const badgeEl = document.getElementById("store-status-badge");
+      const textEl = document.getElementById("store-status-text");
+      const noticeSubtext = document.getElementById("cart-hours-subtext");
+
+      if (isOpen) {
+        if (dotEl) dotEl.className = "inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        if (badgeEl) badgeEl.className = "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold text-[10px] sm:text-[11px] flex items-center gap-1.5";
+        if (textEl) textEl.innerText = statusSetting === 'open' ? "Toko Buka (Manual ON)" : "Toko Buka (Siap Melayani)";
+        if (noticeSubtext) noticeSubtext.innerText = "Toko sedang BUKA. Pesanan Anda akan segera diproses tim kami.";
+      } else {
+        if (dotEl) dotEl.className = "inline-block w-2 h-2 rounded-full bg-rose-400";
+        if (badgeEl) badgeEl.className = "bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded-full font-bold text-[10px] sm:text-[11px] flex items-center gap-1.5";
+        if (textEl) textEl.innerText = statusSetting === 'closed' ? "Toko Tutup (Manual OFF)" : "Toko Tutup (Buka 09:00 Pagi)";
+        if (noticeSubtext) noticeSubtext.innerText = "Toko saat ini sedang TUTUP. Pesanan via WhatsApp tetap dapat terkirim dan diproses saat toko Buka.";
+      }
+    }
+
+    // TOAST SYSTEM
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+
+      const toast = document.createElement("div");
+
+      let bgClass = "bg-slate-900 border border-slate-700 text-slate-200";
+      let iconName = "info";
+
+      if (type === "success") {
+        bgClass = "bg-emerald-500 text-slate-950 font-black";
+        iconName = "check-circle-2";
+      } else if (type === "warning") {
+        bgClass = "bg-amber-500 text-slate-950 font-black";
+        iconName = "alert-triangle";
+      }
+
+      toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-2xl text-xs flex items-center gap-2 pointer-events-auto transition-all duration-300 transform translate-y-4 opacity-0`;
+      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i> <span>${message}</span>`;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.classList.remove("translate-y-4", "opacity-0");
+      }, 10);
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // INITIALIZATION
+    window.onload = function() {
+      renderCategoryPills();
+      renderTokoProducts();
+      updateCartUI();
+      checkStoreHours();
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
